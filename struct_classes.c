@@ -524,7 +524,7 @@ void InitNodeGridAttributes();
 void DrawNodeGrids(HDC hdc);
 void DrawShadows2(HDC hdcSrc,HDC hdcDest,int x,int y,bool t);
 void CreatePlatformShadowBitmap(HDC hdc,float rise,float run,int color);
-HBITMAP GenerateColoredTexture(int loaded_ptexture_id, int solid_value,int color_id,int brightness_lvl);
+void GenerateColoredTexture(HBITMAP target_bitmap,int loaded_ptexture_id, int solid_value,int color_id,int brightness_lvl);
 //void DrawGrid(HDC hdc);
 
 
@@ -1052,6 +1052,7 @@ struct PlayerSprite //used in
 HBITMAP small_entity_canvas; //64*64 like player 
 HBITMAP large_entity_canvas; //200*200, used by cockroach,cursor and moon
 HBITMAP giant_entity_canvas; //256*256, used by toe-biter
+HBITMAP global_ptexture_topcolor_canvas; //VGRID_SIZE*VGRID_SIZE
 
 //loaded
 struct LoadEnemyFlySprite

@@ -474,9 +474,9 @@ void Init8BitRGBPaintDarker(RGBQUAD *rgbColors,RGBQUAD *rgbColorsSrc,float dark)
   float brightnessFactor = 1.0f - dark; // e.g., dark = 0.3 → brightnessFactor = 0.7
 
   for (int i = 0; i < 256; i++) {
-    rgbColors[i].rgbRed   = (BYTE)(rgbColorsSrc[i].rgbRed   * brightnessFactor);
-    rgbColors[i].rgbGreen = (BYTE)(rgbColorsSrc[i].rgbGreen * brightnessFactor);
-    rgbColors[i].rgbBlue  = (BYTE)(rgbColorsSrc[i].rgbBlue  * brightnessFactor);
+    rgbColors[i].rgbRed   = (BYTE)((int)((float)rgbColorsSrc[i].rgbRed   * brightnessFactor));
+    rgbColors[i].rgbGreen = (BYTE)((int)((float)rgbColorsSrc[i].rgbGreen * brightnessFactor));
+    rgbColors[i].rgbBlue  = (BYTE)((int)((float)rgbColorsSrc[i].rgbBlue  * brightnessFactor));
   }
 }
 

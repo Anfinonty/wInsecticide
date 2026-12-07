@@ -128,14 +128,14 @@ void CleanUpEnemy()
     }
   }
 }*/
-void CleanUpPlatformTextures()
+/*void CleanUpPlatformTextures()
 {
   for (int i=0;i<PLATFORM_TEXTURES_NUM;i++) {
     if (GamePlatformTextures[i].palette_sprite!=NULL) {
       DeleteObject(GamePlatformTextures[i].palette_sprite);
     }
   }
-}
+}*/
 
 
 void CleanUpNodeGrid()
@@ -373,7 +373,7 @@ void CleanupAll(bool btm)
     //printf("Begin level clean\n");
     level_loaded=FALSE;
     //CleanUpPlayerSprites(); //clean up all sprites
-    CleanUpPlatformTextures();
+    //CleanUpPlatformTextures();
     CleanUpEnemySprites();
     CleanUpRotatedSprites();
     //CleanUpGrid();

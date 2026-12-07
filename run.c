@@ -1416,12 +1416,6 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 
           if (loading_numerator<loading_denominator) {
             Prelude();
-            /*SelectObject(hdcBackbuff2,giant_entity_canvas);
-            BitBlt(hdcBackbuff,0,GR_HEIGHT/2-200,256,256,hdcBackbuff2,0,0,SRCCOPY);
-            SelectObject(hdcBackbuff2,small_entity_canvas);
-            BitBlt(hdcBackbuff,GR_WIDTH/2-32,GR_HEIGHT/2-64,64,64,hdcBackbuff2,0,0,SRCCOPY);
-            SelectObject(hdcBackbuff2,large_entity_canvas);
-            BitBlt(hdcBackbuff,GR_WIDTH-200,GR_HEIGHT/2-150,200,200,hdcBackbuff2,0,0,SRCCOPY);*/
             DrawLoading(hdcBackbuff);
           } else {
             DrawBitmap(hdcBackbuff,hdcBackbuff2,GR_WIDTH/2-324/2,GR_HEIGHT-96-8,0,0,324,47,kh_pressanykey_mask,SRCAND,FALSE,FALSE);
@@ -1887,11 +1881,13 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
           //printf("Bitmap Info:\n");
           //printf("Width: %ld\n", bmp.bmWidth);
           //printf("Height: %ld\n", bmp.bmHeight);
-          printf("Screen Mode: %d-bits\n", bmp.bmBitsPixel);
           //printf("Planes: %d\n", bmp.bmPlanes);
           //printf("Bytes per Line: %ld\n", bmp.bmWidthBytes);
           //printf("Total Size: %ld bytes\n", bmp.bmHeight * bmp.bmWidthBytes);
-        global_screen_bits=bmp.bmBitsPixel;//bmp.bmBitsPixel;
+        if (bmp.bmBitsPixel>32) //32-bit colors
+          global_screen_bits=32;
+        global_screen_bits=bmp.bmBitsPixel; //16
+        printf("Screen Mode: %d-bits\n", global_screen_bits);
       }
       DeleteObject(tmp_bitmap);
 
@@ -2123,16 +2119,16 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
       Init8BitRGBColorsNoir(rgbColorsNoir);
 
       Init8BitRGBColorsDefault(rgbColorsDefault);
-      Init8BitRGBPaintDarker(rgbColorsDarker1,rgbColorsDefault,0.25);
-      Init8BitRGBPaintDarker(rgbColorsDarker2,rgbColorsDefault,0.50);
-      Init8BitRGBPaintDarker(rgbColorsDarker3,rgbColorsDefault,0.75);
-      Init8BitRGBPaintDarker(rgbColorsDarker4,rgbColorsDefault,0.90);
+      Init8BitRGBPaintDarker(rgbColorsDarker1,rgbColorsDefault,0.25); //dark
+      Init8BitRGBPaintDarker(rgbColorsDarker2,rgbColorsDefault,0.50); //darker
+      Init8BitRGBPaintDarker(rgbColorsDarker3,rgbColorsDefault,0.63); //darkest
+      //night palette, invert BLACK
+      CopyReplaceColorPalette(rgbColorsNight, rgbColorsDarker3,8,LTGRAY); //night
+      Init8BitRGBPaintDarker(rgbColorsDarker4,rgbColorsDefault,0.90); // darkest ii
 
       Init8BitRGBColorsInvert(rgbColorsInvert,rgbColorsDefault);
 
 
-      //night palette, invert BLACK
-      CopyReplaceColorPalette(rgbColorsNight, rgbColorsDarker3,8,LTGRAY);
 
 
 
@@ -2161,6 +2157,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
       small_entity_canvas=CreateCrunchyBitmap(64,-64);
       large_entity_canvas=CreateCrunchyBitmap(200,-200);
       giant_entity_canvas=CreateCrunchyBitmap(256,-256);
+      global_ptexture_topcolor_canvas=CreateCrunchyBitmap(VGRID_SIZE,-VGRID_SIZE);
 
       bg_glass_layer=CreateCrunchyBitmap(SCREEN_WIDTH,SCREEN_HEIGHT);
       bg_black_layer=CreateCrunchyBitmap(SCREEN_WIDTH,SCREEN_HEIGHT);
@@ -2630,6 +2627,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
       load_background_sprite[5] = LoadRLE8CompressedBitmap(L"sprites/backgrounds/background_sandcave_ld.bmp");
 
       for (int i=0;i<BACKGROUND_FOREGROUND_SPRITE_NUM;i++) {
+        //change ltblue to black
         GenerateDrawSprite(&draw_background_sprite[i],load_background_sprite[i]);
       }
 
@@ -2832,6 +2830,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
         wchar_t texture_name[48];
         swprintf(texture_name,48,L"sprites/textures/texture%d.bmp",k);
         LoadedPlatformTextures[k]=LoadRLE8CompressedBitmap(texture_name);
+        GamePlatformTextures[k].palette_sprite=CreateCrunchyBitmap(VGRID_SIZE,-VGRID_SIZE);
       }
     
      kh_pressanykey=LoadRLE8CompressedBitmap(L"sprites/kh_pressanykey.bmp");

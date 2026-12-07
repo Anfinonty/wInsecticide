@@ -332,9 +332,9 @@ void InitWindmillHand(int i,int j,int x1,int y1, int x2, int y2)
 void InitWindmillHandScale(int i,int j)
 {
   bg_windmillhand[i].x1[j]=(float)(bg_windmillhand[i].ox1[j])*GR_WIDTH/800;
-  bg_windmillhand[i].y1[j]=(float)(bg_windmillhand[i].oy1[j])*GR_HEIGHT/480;
+  bg_windmillhand[i].y1[j]=(float)(bg_windmillhand[i].oy1[j])*GR_HEIGHT/600;
   bg_windmillhand[i].x2[j]=(float)(bg_windmillhand[i].ox2[j])*GR_WIDTH/800;
-  bg_windmillhand[i].y2[j]=(float)(bg_windmillhand[i].oy2[j])*GR_HEIGHT/480;
+  bg_windmillhand[i].y2[j]=(float)(bg_windmillhand[i].oy2[j])*GR_HEIGHT/600;
 }
 
 
@@ -1311,7 +1311,7 @@ void DrawGameBackgroundSpriteII(HDC hdc1,HDC hdc2)
   if (lvl_map_background.background_id>BACKGROUND_FOREGROUND_SPRITE_NUM) {
   //stretched full background not foreground, overwrites previous 
     SelectObject(hdcBG,load_background_full_sprite[lvl_map_background.background_id-BACKGROUND_FOREGROUND_SPRITE_NUM-1]);
-    StretchBlt(hdc2,0,0,GR_WIDTH,GR_HEIGHT,hdcBG,0,0,800,480,SRCCOPY);
+    StretchBlt(hdc2,0,0,GR_WIDTH,GR_HEIGHT,hdcBG,0,0,800,600,SRCCOPY);
   } else {
 
 
@@ -1344,12 +1344,12 @@ void DrawGameBackgroundSpriteII(HDC hdc1,HDC hdc2)
       SelectObject(hdcBG,draw_background_sprite_stretched_mask);
       SelectObject(hdc2,draw_background_sprite[lvl_map_background.background_id-1].sprite_mask);
       GrRect(hdcBG,0,0,GR_WIDTH,GR_HEIGHT,BLACK);
-      StretchBlt(hdcBG,0,0,GR_WIDTH,GR_HEIGHT,hdc2,0,0,800,480,SRCCOPY);
+      StretchBlt(hdcBG,0,0,GR_WIDTH,GR_HEIGHT,hdc2,0,0,800,600,SRCCOPY);
   
       SelectObject(hdcBG,draw_background_sprite_stretched_paint);
       SelectObject(hdc2,draw_background_sprite[lvl_map_background.background_id-1].sprite_paint);
       GrRect(hdcBG,0,0,GR_WIDTH,GR_HEIGHT,BLACK);
-      StretchBlt(hdcBG,0,0,GR_WIDTH,GR_HEIGHT,hdc2,0,0,800,480,SRCCOPY);
+      StretchBlt(hdcBG,0,0,GR_WIDTH,GR_HEIGHT,hdc2,0,0,800,600,SRCCOPY);
     }
   //===============================================
 

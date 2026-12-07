@@ -192,7 +192,8 @@ void SetGround(int i)
   }
 }
 
-HBITMAP GenerateColoredTexture(int loaded_ptexture_id, int solid_value,int color_id,int brightness_lvl)
+//2026-12-05 revamped to not constantly delete/recreate
+void GenerateColoredTexture(HBITMAP target_bitmap,int loaded_ptexture_id, int solid_value,int color_id, int brightness_lvl)
 {
   if (solid_value>255) solid_value=255;
   else if (solid_value<0) solid_value=0;
@@ -203,26 +204,20 @@ HBITMAP GenerateColoredTexture(int loaded_ptexture_id, int solid_value,int color
   HDC hdcDest=CreateCompatibleDC(hdc);
 
 
-  HBITMAP tmp_bitmap=CopyCrunchyBitmap(LoadedPlatformTextures[loaded_ptexture_id],SRCCOPY);
-  SelectObject(hdcDest,tmp_bitmap);
+  //Draw Loaded Bitmap over Target Bitmap
+  SelectObject(hdcSrc,LoadedPlatformTextures[loaded_ptexture_id]);
+  SelectObject(hdcDest,target_bitmap);
+  BitBlt(hdcDest,0,0,VGRID_SIZE,VGRID_SIZE,hdcSrc,0,0,SRCCOPY);
 
-  HBITMAP tmp_bitmap2=CreateCrunchyBitmap(VGRID_SIZE,VGRID_SIZE);
-  SelectObject(hdcSrc,tmp_bitmap2);
-  //GrRect(hdcSrc,0,0,VGRID_SIZE+1,VGRID_SIZE+1,rgbPaint[color_id]);
+  //Paint ptexture topcolor canvas to selected color
+  SelectObject(hdcSrc,global_ptexture_topcolor_canvas);
   if (brightness_lvl>=0 && brightness_lvl<=4)
     GrRect(hdcSrc,0,0,VGRID_SIZE+1,VGRID_SIZE+1,rgbPaintBrightness[brightness_lvl][color_id]);
   else
     GrRect(hdcSrc,0,0,VGRID_SIZE+1,VGRID_SIZE+1,rgbPaintBrightness[0][color_id]);
 
 
-  /*
-  HBITMAP tmp_bitmap=CreateCrunchyBitmap(VGRID_SIZE,VGRID_SIZE); //dest = background
-  SelectObject(hdcDest,tmp_bitmap);
-  GrRect(hdcDest,0,0,VGRID_SIZE+1,VGRID_SIZE+1,rgbPaint[color_id]);
-
-  SelectObject(hdcSrc,LoadedPlatformTextures[loaded_ptexture_id]); //ontop*/
-
-
+  //Blend rect over sprite
   BLENDFUNCTION blendFunction;
   blendFunction.BlendOp = AC_SRC_OVER;
   blendFunction.BlendFlags = 0;
@@ -231,16 +226,12 @@ HBITMAP GenerateColoredTexture(int loaded_ptexture_id, int solid_value,int color
 
   //draw texture over color background
   AlphaBlend(hdcDest, 0, 0, VGRID_SIZE, VGRID_SIZE,
-               hdcSrc, 0, 0, VGRID_SIZE, VGRID_SIZE,
-               blendFunction);
+             hdcSrc, 0, 0, VGRID_SIZE, VGRID_SIZE,
+             blendFunction);
 
   DeleteDC(hdcSrc);
   DeleteDC(hdcDest);
   ReleaseDC(NULL,hdc);
-
-
-  DeleteObject(tmp_bitmap2);
-  return tmp_bitmap;
 }
 
 
@@ -249,15 +240,14 @@ HBITMAP GenerateColoredTexture(int loaded_ptexture_id, int solid_value,int color
 void InitColorPlatformTextures(HDC hdc, HDC hdc2,int i, int brightness_lvl) //change texture color only
 {
   if (i>=0 && i<PLATFORM_TEXTURES_NUM) {
-    //SetTexturePalette(GamePlatformTextures[i].color_id,GamePlatformTextures[i].palette); //only works if 32-bit texture, independent from platform tiles
-    //BitmapPalette(hdc,hdc2,GamePlatformTextures[i].palette_sprite,GamePlatformTextures[i].palette);
-    int j=GamePlatformTextures[i].type;
-    if (GamePlatformTextures[i].palette_sprite!=NULL) { //delete old palette sprite if exists
-      DeleteObject(GamePlatformTextures[i].palette_sprite); 
-    }
-    GamePlatformTextures[i].palette_sprite = GenerateColoredTexture(j,GamePlatformTextures[i].solid_value,GamePlatformTextures[i].color_id,brightness_lvl);
-//    BitmapPalette(hdc,hdc2,GamePlatformTextures[i].palette_sprite,rgbColorsDefault);
-    if (brightness_lvl>=0 && brightness_lvl<=4)
+    GenerateColoredTexture(GamePlatformTextures[i].palette_sprite,
+                            GamePlatformTextures[i].type,
+                            GamePlatformTextures[i].solid_value,
+                            GamePlatformTextures[i].color_id,brightness_lvl
+                          );
+
+
+    if (brightness_lvl>=0 && brightness_lvl<=5)
       BitmapPalette(hdc,hdc2,GamePlatformTextures[i].palette_sprite,rgbColorsBrightness[brightness_lvl]);
     else
       BitmapPalette(hdc,hdc2,GamePlatformTextures[i].palette_sprite,rgbColorsBrightness[0]);
